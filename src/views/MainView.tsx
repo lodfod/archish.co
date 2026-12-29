@@ -260,7 +260,7 @@ function MainView() {
         </div>
 
         <div className="figures pt-2 flex flex-col sm:flex-row justify-center items-center align-middle max-md:sm:pt-10">
-          <button className="arrive" style={{ "--n": 4 }} onClick={() => navigate("/general")}>
+          <button className="arrive" style={{ "--n": 4 }} data-door="bio" onClick={() => navigate("/general")}>
             <div className="w-36 pt-5 flex justify-center">
               <img
                 className="transition ease-in-out  hover:scale-110 w-36 hover:cursor-pointer align-middle grayscale hover:grayscale-0 "

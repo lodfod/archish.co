@@ -138,7 +138,8 @@ html {
 
 /* ---- Motion ---- */
 
-/* Each page's words come up in turn; --n is an element's place in the queue. */
+/* Words come up in turn; --n is an element's place in the queue. The bio's only do
+   so on the first page of a visit: after that they stay put (see data-travel=bio). */
 @keyframes rise {
   from {
     opacity: 0;
@@ -306,6 +307,9 @@ html[data-travel="make"] .develop::after {
   inset: auto 0 0;
   height: 1px;
   background: #171717;
+}
+
+html[data-travel="collection"] .tab-on::after {
   view-transition-name: tab;
 }
 
@@ -347,7 +351,7 @@ html[data-travel="make"] .develop::after {
   animation-duration: 0.35s;
 }
 
-/* Home and bio: one page's words clear before the other's come, as they share the same space. */
+/* Anywhere else: one page's words clear before the other's come, as they share the same space. */
 html[data-travel="page"]::view-transition-old(root) {
   animation-duration: 0.2s;
 }
@@ -410,6 +414,141 @@ html[data-travel="make"] .wall {
   animation: warm 1.8s ease-out both;
 }
 
+/* The light arrives in the colours of the ball: a wide glow that goes out from the
+   camera ahead of the white. Screened, so that it lights up the dark page and the
+   photos, and is gone by itself where the page is white. */
+html[data-travel="make"] .wall::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: glow;
+}
+
+@keyframes glow {
+  from {
+    --r: 0px;
+  }
+  to {
+    --r: calc(var(--reach) * 1.9);
+  }
+}
+
+::view-transition-group(glow) {
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    rgb(239 68 68 / 0) calc(var(--r) - var(--reach) * 0.85),
+    rgb(249 115 22 / 0.65) calc(var(--r) - var(--reach) * 0.45),
+    rgb(251 146 45 / 0.45) calc(var(--r) - var(--reach) * 0.25),
+    rgb(251 146 45 / 0) var(--r)
+  );
+  mix-blend-mode: screen;
+  animation: glow 1.1s ease-in-out both;
+}
+
+/* The bio opens from the flamingo too, but quicker, as there is text to read. Dark to
+   dark has no light to bring up, so a wave of negative goes out over the home page and
+   leaves the bio behind it. Everything in it is solid: words that are see-through at
+   the same time as the wave turn to fog. */
+.room {
+  background-color: #212125;
+}
+
+/* Nothing itself; as a layer of its own, the wave can go over both pages. */
+html[data-travel="bio"] .room::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: negative;
+}
+
+@keyframes wave {
+  from {
+    --r: 0px;
+  }
+  to {
+    --r: calc(var(--reach) * 1.6);
+  }
+}
+
+html[data-travel="bio"]::view-transition-group(negative) {
+  -webkit-backdrop-filter: invert(1) brightness(0.5);
+  backdrop-filter: invert(1) brightness(0.5);
+  --wave: radial-gradient(
+    circle at var(--x) var(--y),
+    transparent calc(var(--r) - var(--reach) * 0.6),
+    #000 calc(var(--r) - var(--reach) * 0.53),
+    #000 calc(var(--r) - var(--reach) * 0.07),
+    transparent var(--r)
+  );
+  /* It arrives in the colours of the ball. */
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    rgb(239 68 68 / 0) calc(var(--r) - var(--reach) * 0.2),
+    rgb(249 115 22 / 0.4) calc(var(--r) - var(--reach) * 0.09),
+    rgb(250 180 21 / 0.75) calc(var(--r) - var(--reach) * 0.02)
+  );
+  -webkit-mask: var(--wave);
+  mask: var(--wave);
+  animation: wave 0.75s linear both;
+}
+
+/* Without this the browser fades the layer in. */
+html[data-travel="bio"]::view-transition-image-pair(negative),
+html[data-travel="bio"]::view-transition-new(negative) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+/* The headshot is above the wave, as a face in negative is a scary thing. It develops
+   as the wave goes by: dark and grey first, and in colour once the page is back. */
+html[data-travel="bio"] .headshot {
+  view-transition-name: headshot;
+}
+
+html[data-travel="bio"]::view-transition-group(headshot) {
+  z-index: 1;
+}
+
+@keyframes print {
+  from {
+    opacity: 0;
+  }
+  from,
+  20% {
+    filter: grayscale(1) brightness(0.4) contrast(1.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    filter: grayscale(1) brightness(0.65) contrast(1.3);
+  }
+}
+
+html[data-travel="bio"]::view-transition-new(headshot) {
+  animation: print 0.7s ease-in-out 0.35s both;
+}
+
+html[data-travel] .room :is(.rise, .headshot) {
+  animation: none;
+}
+
+/* The flamingo stays above the wave that comes out of it, and takes its time to go. */
+html[data-travel="bio"] [data-door="bio"] {
+  view-transition-name: flamingo;
+}
+
+html[data-travel="bio"]::view-transition-group(flamingo) {
+  z-index: 1;
+}
+
+html[data-travel="bio"]::view-transition-old(flamingo) {
+  animation-duration: 0.6s;
+}
+
 /* What is on the home page fades where it stands: out of the way before the photos
    come, and back only once they have gone. */
 html:is([data-travel="make"], [data-travel="leave"]) .name {
@@ -437,8 +576,8 @@ html:is([data-travel="make"], [data-travel="leave"]) .figures {
   animation-delay: 0.4s;
 }
 
-html[data-travel="make"]::view-transition-old(root),
-html[data-travel="make"]::view-transition-new(root),
+html:is([data-travel="make"], [data-travel="bio"])::view-transition-old(root),
+html:is([data-travel="make"], [data-travel="bio"])::view-transition-new(root),
 html[data-travel="leave"]::view-transition-old(root),
 html[data-travel="leave"]::view-transition-new(root) {
   mix-blend-mode: normal;
@@ -448,11 +587,22 @@ html[data-travel="make"]::view-transition-old(root) {
   animation: lift 1.1s ease-in-out both;
 }
 
+html[data-travel="bio"]::view-transition-old(root) {
+  animation: none;
+}
+
 /* The fade is as wide as the screen from the start, so no shape shows in it. */
 html[data-travel="make"]::view-transition-new(root) {
   -webkit-mask: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - var(--reach)), transparent var(--r));
   mask: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - var(--reach)), transparent var(--r));
   animation: bloom 1.1s ease-in-out both;
+}
+
+html[data-travel="bio"]::view-transition-new(root) {
+  --page: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - var(--reach) * 0.3), transparent calc(var(--r) - var(--reach) * 0.25));
+  -webkit-mask: var(--page);
+  mask: var(--page);
+  animation: wave 0.75s linear both;
 }
 
 html[data-travel="leave"]::view-transition-image-pair(root) {

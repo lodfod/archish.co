@@ -2,7 +2,7 @@ import { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Location, Routes, useLocation } from "react-router-dom";
 
-type Trip = "page" | "make" | "leave" | "collection" | "photo";
+type Trip = "page" | "make" | "bio" | "leave" | "collection" | "photo";
 
 const inMake = (path: string) => /^\/make(\/|$)/.test(path);
 const openPhoto = (location: Location) => new URLSearchParams(location.search).get("photo");
@@ -16,16 +16,18 @@ function tripBetween(from: Location, to: Location): Trip | null {
   if (inMake(from.pathname) && inMake(to.pathname)) return "collection";
   if (inMake(to.pathname)) return "make";
   if (inMake(from.pathname)) return "leave";
+  if (to.pathname === "/general") return "bio";
+  if (from.pathname === "/general") return "leave";
   return "page";
 }
 
 /** Where and when /make last opened. The feed's photos appear outwards from there. */
 export let opening: { x: number; y: number; reach: number; at: number } | null = null;
 
-/** /make brightens from the camera outwards: say where that is, and how far to go. */
-function aimAtDoor() {
+/** A page opens outwards from its figure on the home page: say where that is, and how far to go. */
+function aimAtDoor(trip: "make" | "bio") {
   const { style } = document.documentElement;
-  const door = document.querySelector("[data-door=make]")?.getBoundingClientRect();
+  const door = document.querySelector(`[data-door=${trip}]`)?.getBoundingClientRect();
   const x = door ? door.left + door.width / 2 : window.innerWidth / 2;
   const y = door ? door.top + door.height / 2 : window.innerHeight / 2;
   const reach = Math.hypot(
@@ -87,14 +89,14 @@ export default function Travel({ children }: { children: ReactNode }) {
     }
 
     document.documentElement.dataset.travel = trip;
-    const door = trip === "make" ? aimAtDoor() : null;
+    const door = trip === "make" || trip === "bio" ? aimAtDoor(trip) : null;
     // Exactly one element may be "the photo" at a time: the tile, or the viewer.
     let tile = trip === "photo" ? tileOf(openPhoto(location)) : null;
     name(tile, "photo");
 
     const transition = document.startViewTransition(() => {
       name(tile, "");
-      if (door) opening = { ...door, at: performance.now() };
+      if (door && trip === "make") opening = { ...door, at: performance.now() };
       flushSync(() => setShown(location));
       tile = trip === "photo" && !openPhoto(location) ? tileOf(openPhoto(from)) : null;
       name(tile, "photo");

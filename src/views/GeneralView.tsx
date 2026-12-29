@@ -103,7 +103,7 @@ const MUSIC: Entry[] = [
 
 function GeneralView() {
   return (
-    <div className="font-dm text-[17px] leading-relaxed text-neutral-300">
+    <div className="room min-h-screen font-dm text-[17px] leading-relaxed text-neutral-300">
       <Header figure="flamingo" />
       <main className="max-w-3xl px-5 pb-24 sm:box-content sm:px-10">
         <div className="flex items-center gap-5 sm:gap-7">
