@@ -1,9 +1,27 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { opening } from "../Travel";
 import { computeLayout, Tile } from "./layout";
 import { altText, Photo, srcSet, imageUrl } from "./types";
 
+/** Roughly the height of the header above the feed. */
+const FEED_TOP = 104;
+
 /** Thickness of the line that runs around a photo under the mouse, with its edge. */
 const LINE = 4;
+
+/**
+ * How long a photo in the first screenful waits before it appears. They spread
+ * from where /make opened, as the page brightens; or, when this is the
+ * first page of the visit, from the top left.
+ */
+function entranceDelay(tile: Tile, feedTop: number) {
+  const x = tile.x + tile.w / 2;
+  const y = tile.y + tile.h / 2 + feedTop;
+  const since = opening ? performance.now() - opening.at : Infinity;
+  if (!opening || since > 1000) return Math.min(500, Math.hypot(x, y) * 0.3);
+  const far = Math.hypot(x - opening.x, y - opening.y) / opening.reach;
+  return Math.max(0, 150 + 450 * far - since);
+}
 
 /** Photos that have appeared once don't make an entrance again. */
 const seen = new Set<string>();
@@ -19,6 +37,7 @@ interface Props {
  */
 export default function Feed({ photos, onOpen }: Props) {
   const container = useRef<HTMLDivElement>(null);
+  const [mounted] = useState(() => performance.now());
   const [width, setWidth] = useState(0);
   const [range, setRange] = useState<[number, number]>([0, 0]);
 
@@ -77,6 +96,7 @@ export default function Feed({ photos, onOpen }: Props) {
             photo={photos[tile.index]}
             tile={tile}
             onOpen={onOpen}
+            feedMounted={mounted}
           />
         ))
       )}
@@ -88,15 +108,19 @@ const FeedTile = memo(function FeedTile({
   photo,
   tile,
   onOpen,
+  feedMounted,
 }: {
   photo: Photo;
   tile: Tile;
   onOpen: (photo: Photo) => void;
+  feedMounted: number;
 }) {
   const [loaded, setLoaded] = useState(() => seen.has(photo.id));
-  // The first screenful appears in a sweep from the top left; later ones at once.
+  // Only the first screenful makes an entrance; later ones are just there.
   const [delay] = useState(() =>
-    window.scrollY < 10 ? Math.min(450, (tile.x + tile.y) * 0.25) : 0
+    performance.now() - feedMounted < 300 && window.scrollY < 10 && tile.y < window.innerHeight
+      ? entranceDelay(tile, FEED_TOP)
+      : null
   );
   useEffect(() => {
     if (loaded) seen.add(photo.id);
@@ -113,8 +137,9 @@ const FeedTile = memo(function FeedTile({
       onClick={() => onOpen(photo)}
       data-photo={photo.id}
       aria-label={`Open: ${altText(photo)}`}
-      className="absolute block cursor-zoom-in overflow-hidden focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-orange-500"
+      className={`${delay === null ? "" : "develop"} absolute block cursor-zoom-in overflow-hidden focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-orange-500`}
       style={{
+        ["--wait" as string]: `${delay ?? 0}ms`,
         left: tile.x,
         top: tile.y,
         // One pixel under the neighbours: at a zoom like 110%, edges that only
@@ -133,7 +158,6 @@ const FeedTile = memo(function FeedTile({
         decoding="async"
         draggable={false}
         onLoad={() => setLoaded(true)}
-        style={{ transitionDelay: `${loaded ? delay : 0}ms, 0ms` }}
         className={`tile h-full w-full object-cover ${loaded ? "" : "waiting"}`}
       />
       <svg aria-hidden className="trace">

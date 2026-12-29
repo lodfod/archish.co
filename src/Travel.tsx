@@ -19,7 +19,10 @@ function tripBetween(from: Location, to: Location): Trip | null {
   return "page";
 }
 
-/** Centre the circle that /make opens from on the camera, wherever it is now. */
+/** Where and when /make last opened. The feed's photos appear outwards from there. */
+export let opening: { x: number; y: number; reach: number; at: number } | null = null;
+
+/** /make brightens from the camera outwards: say where that is, and how far to go. */
 function aimAtDoor() {
   const { style } = document.documentElement;
   const door = document.querySelector("[data-door=make]")?.getBoundingClientRect();
@@ -32,6 +35,7 @@ function aimAtDoor() {
   style.setProperty("--x", `${x}px`);
   style.setProperty("--y", `${y}px`);
   style.setProperty("--reach", `${reach}px`);
+  return { x, y, reach };
 }
 
 /** The photo's place in the feed, if that is on screen. */
@@ -83,15 +87,15 @@ export default function Travel({ children }: { children: ReactNode }) {
     }
 
     document.documentElement.dataset.travel = trip;
-    if (trip === "make") aimAtDoor();
+    const door = trip === "make" ? aimAtDoor() : null;
     // Exactly one element may be "the photo" at a time: the tile, or the viewer.
     let tile = trip === "photo" ? tileOf(openPhoto(location)) : null;
     name(tile, "photo");
 
     const transition = document.startViewTransition(() => {
       name(tile, "");
+      if (door) opening = { ...door, at: performance.now() };
       flushSync(() => setShown(location));
-      if (trip === "leave") aimAtDoor();
       tile = trip === "photo" && !openPhoto(location) ? tileOf(openPhoto(from)) : null;
       name(tile, "photo");
     });

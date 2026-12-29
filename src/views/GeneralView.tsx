@@ -1,307 +1,230 @@
-import { Link } from "react-router-dom";
-import flamingoImage from "../assets/archish_flamingo.png";
-import headShot from "../assets/headshot.png";
-import { MapPinIcon, AcademicCapIcon } from "@heroicons/react/24/outline";
+import { CSSProperties, ReactNode, useState } from "react";
+import { AcademicCapIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { Tooltip } from "@material-tailwind/react";
+import Header from "../Header";
+import headShot from "../assets/headshot.webp";
+import { JAZZ, MOVE, PRIME, Release, SOLO } from "./releases";
+
+/** An element's place in the queue as the page comes up; see .rise. */
+const turn = (n: number) => ({ "--n": n } as CSSProperties);
+
+function A({ href, children }: { href: string; children: ReactNode }) {
+  const away = href.startsWith("http") && { target: "_blank", rel: "noreferrer" };
+  return (
+    <a href={href} className="glow" {...away}>
+      {children}
+    </a>
+  );
+}
+
+interface Entry {
+  name: string;
+  href?: string;
+  what: ReactNode;
+}
+
+const WORK: Entry[] = [
+  {
+    name: "cocreate",
+    href: "https://cocreate.so",
+    what: "what i'm working on today: a set of tools empowering professional video producers and agencies to keep up with the ever-increasing amount of content being created in today's world.",
+  },
+  {
+    name: "holistic ai",
+    href: "https://holisticai.com",
+    what: (
+      <>
+        research across a broad variety of ai applications. check out{" "}
+        <A href="https://arxiv.org/abs/2409.11353">our paper</A> on llm hallucination mitigation.
+      </>
+    ),
+  },
+  {
+    name: "upside",
+    href: "https://upside-landing-next-r34f.vercel.app/",
+    what: "co-founder. an llm-powered second brain, backed by general catalyst through rough draft ventures at a multi-million dollar valuation.",
+  },
+  {
+    name: "paypal",
+    what: "interned in the summers of 2022 and 2023, on cross-channel payments tools for large merchants and robotic testing automations.",
+  },
+];
+
+const MUSIC: Entry[] = [
+  {
+    name: "solo piano",
+    what: (
+      <>
+        several compositions as a solo artist, available on{" "}
+        <A href="https://open.spotify.com/artist/4f5hsDIno1YcAWvudVPyeu?si=NOZUlFIgTNOfe2Iz3Pe9Og">
+          spotify
+        </A>{" "}
+        + <A href="https://music.apple.com/us/artist/archish-arun/1631020076">apple music</A>, and
+        wherever else people listen.
+        <Covers of={SOLO} />
+      </>
+    ),
+  },
+  {
+    name: "jazz",
+    what: (
+      <>
+        <A href="https://open.spotify.com/album/0t7A7IgPIQ6uIUnbcPSi1H">westwind</A>, with ethan
+        buck, jonathan calixto, and nathan sariowan, plus tracks on records by connor sobieri and
+        julen rodriguez.
+        <Covers of={JAZZ} />
+      </>
+    ),
+  },
+  {
+    name: "the move",
+    href: "https://open.spotify.com/artist/2aK5qXDXYA2P94IwLm2jMC",
+    what: (
+      <>
+        a new funk/rnb/pop band i started at stanford. we're not famous yet, but if you're reading
+        this in the future, maybe we are! follow us on instagram{" "}
+        <A href="https://instagram.com/whatsthemoveband">@whatsthemoveband</A> :)
+        <Covers of={MOVE} />
+      </>
+    ),
+  },
+  {
+    name: "52prime",
+    href: "https://52prime.com",
+    what: (
+      <>
+        a pop/funk production team. together we've composed, produced, and released 13 singles and 2
+        albums.
+        <Covers of={PRIME} />
+      </>
+    ),
+  },
+];
 
 function GeneralView() {
   return (
-    <div>
-      <div className="py-20 px-20 font-rasa text-2xl">
-        <Link to="/" aria-label="Home" className="home arrive inline-flex items-center">
-          <span className="home-square" />
+    <div className="font-dm text-[17px] leading-relaxed text-neutral-300">
+      <Header figure="flamingo" />
+      <main className="max-w-3xl px-5 pb-24 sm:box-content sm:px-10">
+        <div className="flex items-center gap-5 sm:gap-7">
           <img
-            src={flamingoImage}
+            src={headShot}
             alt=""
-            className="flamingo h-12 w-12 object-cover grayscale transition duration-300 hover:grayscale-0"
+            className="headshot h-24 w-24 rounded-full object-cover sm:h-36 sm:w-36"
           />
-        </Link>
-        <div className=" sm:px-12">
-          <div className="pt-10">
-            <div>
-              <div className="flex items-center">
-                <div>
-                  <img src={headShot} className="headshot w-24 rounded-full" alt="" />
-                </div>
-                <div className="flex-0 ml-5">
-                  <div className="hidden sm:block">
-                    <div className="bio-name arrive w-max font-rasa text-4xl">archish arun</div>
-
-                    <div className="rise flex font-extralight font-dm text-gray-400">
-                      <div className="flex text-sm">
-                        <MapPinIcon className="w-4 mr-0.5 font-bold stroke-current stroke-2  text-gray-400" />
-                        los altos, ca &nbsp;|| &nbsp;
-                      </div>
-                      <div className="flex text-sm">
-                        <AcademicCapIcon className="font-bold w-4 mr-0.5 stroke-2  text-gray-400" />
-                        stanford university
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="pt-10 lg:w-4/5 space-y-2">
-            <div className="rise text-2xl" style={{ "--n": 1 } as React.CSSProperties}>bio</div>
-            <div className="rise text-sm font-dm" style={{ "--n": 2 } as React.CSSProperties}>
-              hey! my name is{" "}
-              <Tooltip
-                className="rounded-md bg-black text-white px-2 py-1"
-                content={<div className=""> [ˈɑːʧɪʃ, "ar-cheesh"]</div>}
-              >
-                <span className="hover:cursor-pointer glow underline">
-                  archish
-                </span>
-              </Tooltip>
-              , and i'm a college student studying computer science. after 2
-              years of undergrad at nyu, i transferred to stanford and
-              discovered a newfound interest in human-centric artificial
-              intelligence and linguistics. i interned at paypal in the summers
-              of 2022 and 2023, where i worked on cross-channel payments tools
-              for large merchants and robotic testing automations. most recently, i
-              worked at{" "}
-              <Tooltip
-                className="rounded-md bg-black text-white px-2 py-1"
-                content={<div className="">https://holisticai.com</div>}
-              >
-                <a
-                  href="https://holisticai.com"
-                  target="_blank"
-                  className="hover:cursor-pointer glow underline"
-                >
-                  holistic ai
-                </a>
-              </Tooltip>
-              , conducting research across a broad variety of AI applications.
-              check out our paper on LLM hallucination mitigation{" "}
-              <Tooltip
-                className="rounded-md bg-black text-white px-2 py-1"
-                content={
-                  <div className="">
-                    THaMES: An End-to-End Tool for Hallucination Mitigation and
-                    Evaluation in LLMs
-                  </div>
-                }
-              >
-                <a
-                  href="https://arxiv.org/abs/2409.11353"
-                  target="_blank"
-                  className="hover:cursor-pointer glow underline"
-                >
-                  here
-                </a>
-              </Tooltip>
-              ! today, i'm working on  <Tooltip
-                className="rounded-md bg-black text-white px-2 py-1"
-                content={
-                  <div className="">
-                   https://cocreate.so
-                  </div>
-                }
-              >
-                <a
-                  href="https://cocreate.so"
-                  target="_blank"
-                  className="hover:cursor-pointer glow underline"
-                >
-                  cocreate
-                </a>
-              </Tooltip>, a set of tools empowering professional video producers and agencies to keep up with the ever-increasing amount of content being created in today's world.
-            </div>
-            <div className="rise text-sm font-dm pt-1" style={{ "--n": 3 } as React.CSSProperties}>
-              <span>
-                i also make music! i've composed, produced, and released 13
-                singles and 2 albums as part of pop/funk production team{" "}
-                <Tooltip
-                  className="rounded-md bg-black text-white px-2 py-1"
-                  content={<div className="">https://52prime.com</div>}
-                >
-                  <a
-                    href="https://52prime.com"
-                    className=" hover:cursor-pointer glow underline"
-                  >
-                    52prime
-                  </a>
-                </Tooltip>
-                , as well as several compositions as a solo artist, available on{" "}
-                <Tooltip
-                  className="rounded-md bg-black text-white px-2 py-1"
-                  content={
-                    <div className="">
-                      <span className="font-bold">archish arun </span>on spotify
-                    </div>
-                  }
-                >
-                  <a
-                    href="https://open.spotify.com/artist/4f5hsDIno1YcAWvudVPyeu?si=NOZUlFIgTNOfe2Iz3Pe9Og"
-                    target="_blank"
-                    className=" hover:cursor-pointer glow underline"
-                  >
-                    spotify
-                  </a>
-                </Tooltip>{" "}
-                +{" "}
-                <Tooltip
-                  className="rounded-md bg-black text-white px-2 py-1"
-                  content={
-                    <div className="">
-                      <div className="">
-                        <span className="font-bold">archish arun </span>on apple
-                        music
-                      </div>
-                    </div>
-                  }
-                >
-                  <a
-                    href="https://music.apple.com/us/artist/archish-arun/1631020076"
-                    target="_blank"
-                    className=" hover:cursor-pointer glow underline"
-                  >
-                    apple music
-                  </a>
-                </Tooltip>
-                , and wherever else people listen.
+          <div>
+            <h1 className="rise font-rasa text-4xl text-white sm:text-5xl">archish arun</h1>
+            <div className="rise flex flex-col gap-x-5 text-sm text-neutral-400 sm:flex-row sm:text-base">
+              <span className="flex items-center gap-1">
+                <MapPinIcon className="w-4 stroke-2" />
+                los altos, ca
               </span>
-            </div>
-            <div className="pt-2">
-              <div className="rise text-2xl" style={{ "--n": 4 } as React.CSSProperties}>cool stuff:</div>
-              <ul className="list-disc list-outside space-y-0 text-sm font-dm pt-1">
-                <div className="px-5">
-                  <li className="rise list-item text-gray-400" style={{ "--n": 5 } as React.CSSProperties}>
-                    <span>
-                      {" "}
-                      i co-founded{" "}
-                      <Tooltip
-                        className="rounded-md bg-black text-white px-2 py-1"
-                        content={
-                          <div className="">
-                            <div className="">https://upsideapp.io</div>
-                          </div>
-                        }
-                      >
-                        <a
-                          href="https://upside-landing-next-r34f.vercel.app/"
-                          target="_blank"
-                          className=" hover:cursor-pointer glow underline"
-                        >
-                          upside,
-                        </a>
-                      </Tooltip>
-                    </span>{" "}
-                    an llm-powered second brain. backed by general catalyst
-                    through rough draft ventures at a multi-million dollar
-                    valuation.
-                  </li>
-                  <li className="rise pt-1 list-item text-gray-400" style={{ "--n": 6 } as React.CSSProperties}>
-                    here is a{" "}
-                    <Tooltip
-                      className="rounded-md bg-black text-white px-2 py-1"
-                      content={
-                        <div className="">
-                          <div className="">
-                            <span className="font-bold">performances</span>{" "}
-                            (youtube playlist)
-                          </div>
-                        </div>
-                      }
-                    >
-                      <a
-                        href="https://www.youtube.com/watch?v=acpQSe8OUiA&list=PLMNm6DWa-B4rIOTQiMunqoU49_Gxw4Fyb&index=1"
-                        target="_blank"
-                        className=" hover:cursor-pointer glow underline"
-                      >
-                        youtube playlist
-                      </a>
-                    </Tooltip>{" "}
-                    of recent jazz/funk/pop/other performances. i'm mainly a
-                    piano player, but working on my bass chops & expanding my
-                    instrument arsenal!
-                  </li>
-                  <li className="rise pt-1 list-item text-gray-400" style={{ "--n": 7 } as React.CSSProperties}>
-                    in high school, a friend and i wrote a spoken word poem
-                    about music's relevance. we{" "}
-                    <Tooltip
-                      className="rounded-md bg-black text-white px-2 py-1"
-                      content={
-                        <div className="">
-                          <span>
-                            <div className="font-bold">
-                              purpose of music in changing times
-                            </div>
-                            (youtube)
-                          </span>
-                        </div>
-                      }
-                    >
-                      <a
-                        href="https://www.youtube.com/watch?v=ejxvZd45hVw"
-                        target="_blank"
-                        className=" hover:cursor-pointer glow underline"
-                      >
-                        performed it
-                      </a>
-                    </Tooltip>{" "}
-                    at a tedx event.
-                  </li>
-                  <li className="rise text-gray-400 pt-1" style={{ "--n": 8 } as React.CSSProperties}>
-                    i started a new funk/rnb/pop band at stanford. we're not
-                    famous yet, but if you're reading this in the future, maybe
-                    we are! follow us on instagram{" "}
-                    <Tooltip
-                      className="rounded-md bg-black text-white px-2 py-1"
-                      content={
-                        <div className="">
-                          <span>
-                            <div className="font-bold">@whatsthemoveband</div>
-                            (instagram)
-                          </span>
-                        </div>
-                      }
-                    >
-                      <a
-                        href="https://instagram.com/whatsthemoveband"
-                        target="_blank"
-                        className=" hover:cursor-pointer glow underline"
-                      >
-                        @whatsthemoveband
-                      </a>
-                    </Tooltip>{" "}
-                    :)
-                  </li>
-                </div>
-              </ul>
-              <div className="rise pt-3" style={{ "--n": 9 } as React.CSSProperties}>
-                <div className="hidden absolute">
-                  hi ian if you're seeing this the answer is 8292
-                </div>
-                <div className="text-2xl">contact</div>
-                <div className="text-sm font-dm pt-1">
-                  i love meeting new people! feel free to reach out to me at{" "}
-                  <Tooltip
-                    className="rounded-md bg-black text-white px-2 py-1"
-                    content={
-                      <div className="">
-                        <span>
-                          send an email to{" "}
-                          <div className="font-bold"> me@archisharun.com</div>
-                        </span>
-                      </div>
-                    }
-                  >
-                    <a
-                      href="mailto:me@archisharun.com"
-                      className="hover:cursor-pointer glow underline"
-                    >
-                      me@archisharun.com
-                    </a>
-                  </Tooltip>
-                </div>
-              </div>
+              <span className="flex items-center gap-1">
+                <AcademicCapIcon className="w-4 stroke-2" />
+                stanford university
+              </span>
             </div>
           </div>
         </div>
+
+        <p className="rise pt-10" style={turn(1)}>
+          hey! my name is{" "}
+          <Tooltip
+            className="rounded-md bg-black px-2 py-1 text-white"
+            content={<div>[ˈɑːʧɪʃ, "ar-cheesh"]</div>}
+          >
+            <span className="glow">archish</span>
+          </Tooltip>
+          , and i'm a college student studying computer science. after 2 years of undergrad at nyu, i
+          transferred to stanford and discovered a newfound interest in human-centric artificial
+          intelligence and linguistics.
+        </p>
+
+        <Heading n={2}>work</Heading>
+        <Entries of={WORK} n={3} />
+
+        <Heading n={7}>music</Heading>
+        <Entries of={MUSIC} n={8} />
+        <ul className="rise space-y-3 border-t border-white/10 pt-4" style={turn(12)}>
+          <li>
+            here is a{" "}
+            <A href="https://www.youtube.com/watch?v=acpQSe8OUiA&list=PLMNm6DWa-B4rIOTQiMunqoU49_Gxw4Fyb&index=1">
+              youtube playlist
+            </A>{" "}
+            of recent jazz/funk/pop/other performances. i'm mainly a piano player, but working on my
+            bass chops & expanding my instrument arsenal!
+          </li>
+          <li>
+            in high school, a friend and i wrote a spoken word poem about music's relevance. we{" "}
+            <A href="https://www.youtube.com/watch?v=ejxvZd45hVw">performed it</A> at a tedx event.
+          </li>
+        </ul>
+
+        <div className="hidden absolute">hi ian if you're seeing this the answer is 8292</div>
+
+        <Heading n={13}>contact</Heading>
+        <p className="rise" style={turn(14)}>
+          i love meeting new people! feel free to reach out to me at{" "}
+          <A href="mailto:me@archisharun.com">me@archisharun.com</A>
+        </p>
+      </main>
+    </div>
+  );
+}
+
+function Entries({ of, n }: { of: Entry[]; n: number }) {
+  return (
+    <dl>
+      {of.map(({ name, href, what }, i) => (
+        <div
+          key={name}
+          style={turn(n + i)}
+          className="rise grid gap-x-6 border-t border-white/10 py-4 sm:grid-cols-[8rem_1fr]"
+        >
+          <dt className="font-rasa text-2xl leading-snug text-white">
+            {href ? <A href={href}>{name}</A> : name}
+          </dt>
+          <dd>{what}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Heading({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <h2 className="rise pb-2 pt-12 font-rasa text-3xl text-white" style={turn(n)}>
+      {children}
+    </h2>
+  );
+}
+
+/** A strip of releases, edge to edge like the photos on /make. */
+function Covers({ of }: { of: Release[] }) {
+  const [shown, setShown] = useState<Release | null>(null);
+  return (
+    <div className="pt-4" onMouseLeave={() => setShown(null)}>
+      <div className="grid grid-cols-4">
+        {of.map((release) => (
+          <a
+            key={release.url}
+            href={release.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${release.title} by ${release.by}, ${release.year}`}
+            className="cover"
+            onMouseEnter={() => setShown(release)}
+            onFocus={() => setShown(release)}
+            onBlur={() => setShown(null)}
+          >
+            <img src={release.cover} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+          </a>
+        ))}
       </div>
+      <p aria-hidden className="pt-2 text-sm text-neutral-400">
+        <span className="text-white">{shown?.title}</span> {shown && `${shown.by}, ${shown.year}`}
+        &nbsp;
+      </p>
     </div>
   );
 }

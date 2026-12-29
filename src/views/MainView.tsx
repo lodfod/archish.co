@@ -243,7 +243,7 @@ function MainView() {
             archish arun
            
           </div>
-          <div className="flex justify-between px-4 pt-1">
+          <div className="icons flex justify-between px-4 pt-1">
             {LINKS.map(({ label, href, icon, Icon, color }, n) => (
               <a
                 key={label}
@@ -259,11 +259,11 @@ function MainView() {
           </div>
         </div>
 
-        <div className="pt-2 flex flex-col sm:flex-row justify-center items-center align-middle max-md:sm:pt-10">
+        <div className="figures pt-2 flex flex-col sm:flex-row justify-center items-center align-middle max-md:sm:pt-10">
           <button className="arrive" style={{ "--n": 4 }} onClick={() => navigate("/general")}>
             <div className="w-36 pt-5 flex justify-center">
               <img
-                className="flamingo transition ease-in-out  hover:scale-110 w-36 hover:cursor-pointer align-middle grayscale hover:grayscale-0 "
+                className="transition ease-in-out  hover:scale-110 w-36 hover:cursor-pointer align-middle grayscale hover:grayscale-0 "
                 src={flamingoImage}
                 alt=""
               />

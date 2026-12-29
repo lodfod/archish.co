@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import Header from "../Header";
 import Feed from "../gallery/Feed";
 import Viewer from "../gallery/Viewer";
 import { Gallery, loadedGallery, loadGallery, Photo, photosIn } from "../gallery/types";
@@ -60,11 +61,8 @@ function MakeView() {
   const unknown = Boolean(gallery && slug && !current);
 
   return (
-    <div className="min-h-screen bg-white font-rasa text-neutral-900">
-      <header className="flex flex-col gap-x-10 gap-y-3 px-5 pb-8 pt-6 sm:flex-row sm:items-baseline sm:justify-between sm:px-10 sm:pb-14 sm:pt-9">
-        <Link to="/" className="shrink-0 text-3xl leading-none">
-          archish arun
-        </Link>
+    <div className="wall min-h-screen bg-white font-rasa text-neutral-900">
+      <Header figure="camera">
         {collections.length > 0 && (
           <nav aria-label="Collections" className="flex flex-wrap gap-x-5 gap-y-1 text-lg leading-tight">
             <Tab to="/make">everything</Tab>
@@ -75,7 +73,7 @@ function MakeView() {
             ))}
           </nav>
         )}
-      </header>
+      </Header>
 
       <main>
         <h1 className="sr-only">{current?.title ?? "Photographs"}</h1>
