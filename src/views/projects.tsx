@@ -22,7 +22,7 @@ export const PROJECTS: Project[] = [
   {
     name: "couplet",
     when: "2026",
-    what: "a mixing assistant for logic pro. give it stems, a reference track, and nontechnical descriptions of how you want your mix to sound. it builds the logic session, drives vst3 plugins, writes automations, comps takes, and achieves loudness targets.",
+    what: "a mixing assistant for logic pro. give it stems, a reference track, and nontechnical descriptions of how you want your mix to sound. it builds the logic session, drives vst3 plugins, writes automations, comps takes, and achieves loudness targets, without using any generative audio tools.",
     links: [],
     picture: couplet,
   },
