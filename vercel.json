@@ -1,5 +1,20 @@
 {
-    "rewrites":  [
-      {"source": "/(.*)", "destination": "/"}
-    ]
-  }
+  "rewrites": [
+    {
+      "source": "/:page(gallery|general|build)",
+      "destination": "/:page/index.html"
+    },
+    {
+      "source": "/(gallery|make|blog)/(.*)",
+      "destination": "/gallery/index.html"
+    },
+    {
+      "source": "/(make|blog)",
+      "destination": "/gallery/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
+}
