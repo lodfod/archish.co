@@ -1,12 +1,14 @@
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import camera from "./assets/archish_camera.png";
+import laptop from "./assets/archish_laptop.png";
 import flamingo from "./assets/archish_flamingo.png";
 
 /** The home page's figures, and where in its file each one is: they have empty edges. */
 const FIGURES = {
   flamingo: { src: flamingo, file: [612, 408], x: 174, y: 131, w: 246, h: 157 },
   camera: { src: camera, file: [281, 308], x: 42, y: 1, w: 231, h: 307 },
+  laptop: { src: laptop, file: [480, 369], x: 0, y: 0, w: 480, h: 369 },
 };
 
 /** How much of the page each covers, in square pixels, so none looks bigger. */
