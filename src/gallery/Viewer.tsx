@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { altText, exposure, formatDate, imageUrl, Photo, srcSet } from "./types";
 
@@ -14,6 +14,13 @@ const SWIPE = 50;
 
 /** One photo, large, with whatever is known about it. */
 export default function Viewer({ photo, previous, next, onShow, onClose }: Props) {
+  // Which side the photo came in from: the one it was next to.
+  const [step, setStep] = useState({ id: photo.id, from: 0 });
+  if (step.id !== photo.id) {
+    const back = next?.id === step.id;
+    setStep({ id: photo.id, from: back ? -1 : 1 });
+  }
+
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
@@ -71,6 +78,11 @@ export default function Viewer({ photo, previous, next, onShow, onClose }: Props
           className="relative min-h-0 flex-1 cursor-zoom-out px-0 pt-12 sm:px-16 sm:pt-10"
           onClick={onClose}
         >
+          <div className="viewer-room">
+          <div
+            className="viewer-photo"
+            style={{ "--ratio": ratio } as React.CSSProperties}
+          >
           <img
             key={photo.id}
             src={imageUrl(photo, 1600)}
@@ -78,15 +90,18 @@ export default function Viewer({ photo, previous, next, onShow, onClose }: Props
             sizes={sizes}
             alt={altText(photo)}
             draggable={false}
-            className="mx-auto h-full w-full object-contain"
+            className={`h-full w-full object-contain ${step.from ? "step" : ""}`}
             style={{
+              ["--from" as string]: step.from,
               // The feed's copy is already here; show it until the large one is.
               background: `center / contain no-repeat url(${imageUrl(photo, 960)})`,
             }}
           />
+          </div>
+          </div>
         </div>
 
-        <div className="flex min-h-[5.5rem] flex-col justify-between gap-2 px-5 py-4 sm:flex-row sm:items-end sm:gap-10 sm:px-16 sm:py-6">
+        <div className="rise flex min-h-[5.5rem] flex-col justify-between gap-2 px-5 py-4 sm:flex-row sm:items-end sm:gap-10 sm:px-16 sm:py-6">
           <p className="max-w-prose whitespace-pre-line font-rasa text-xl leading-snug">
             {photo.caption}
           </p>

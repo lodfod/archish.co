@@ -43,7 +43,25 @@ export function srcSet(photo: Photo) {
   }).join(", ");
 }
 
-export async function fetchGallery(): Promise<Gallery> {
+let loading: Promise<Gallery> | undefined;
+let loaded: Gallery | null = null;
+
+/** The gallery, if it is already here. */
+export const loadedGallery = () => loaded;
+
+/** Asked for once per visit. The home page asks early, so /make opens onto photos. */
+export function loadGallery(): Promise<Gallery> {
+  loading ??= fetchGallery().then(
+    (gallery) => (loaded = gallery),
+    (error) => {
+      loading = undefined;
+      throw error;
+    }
+  );
+  return loading;
+}
+
+async function fetchGallery(): Promise<Gallery> {
   // Deployed before anywhere to load photos from was set up.
   if (!BASE) return { sort: "newest", photos: [], collections: [] };
   const response = await fetch(`${BASE}/gallery.json`);

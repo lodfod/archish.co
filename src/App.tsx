@@ -2,12 +2,13 @@ import "./App.css";
 import MainView from "./views/MainView";
 import GeneralView from "./views/GeneralView";
 import MakeView from "./views/MakeView";
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import Travel from "./Travel";
+import { BrowserRouter, Navigate, Route } from "react-router-dom";
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <Travel>
         <Route
           path="/"
           element={
@@ -20,7 +21,7 @@ function App() {
         <Route path="/make" element={<MakeView />} />
         <Route path="/make/:slug" element={<MakeView />} />
         <Route path="/blog/*" element={<Navigate to="/make" replace />} />
-      </Routes>
+      </Travel>
     </BrowserRouter>
   );
 }

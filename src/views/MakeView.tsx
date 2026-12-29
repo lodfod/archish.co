@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Feed from "../gallery/Feed";
 import Viewer from "../gallery/Viewer";
-import { fetchGallery, Gallery, Photo, photosIn } from "../gallery/types";
+import { Gallery, loadedGallery, loadGallery, Photo, photosIn } from "../gallery/types";
 
 /** Things I make. For now, photographs. */
 function MakeView() {
@@ -10,18 +10,18 @@ function MakeView() {
   const [search, setSearch] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [gallery, setGallery] = useState<Gallery | null>(null);
+  const [gallery, setGallery] = useState<Gallery | null>(loadedGallery);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetchGallery().then(setGallery, (error) => {
+    loadGallery().then(setGallery, (error) => {
       console.error(error);
       setFailed(true);
     });
   }, []);
 
   // The rest of the site is dark, set on <html>. Photos get a white wall.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const { style } = document.documentElement;
     style.backgroundColor = "#fff";
     return () => {
@@ -81,7 +81,7 @@ function MakeView() {
         <h1 className="sr-only">{current?.title ?? "Photographs"}</h1>
         {photos.length > 0 && <Feed key={slug ?? ""} photos={photos} onOpen={open} />}
         {(failed || unknown || (gallery && !photos.length)) && (
-          <p className="px-5 py-20 text-xl text-neutral-500 sm:px-10">
+          <p className="rise px-5 py-20 text-xl text-neutral-500 sm:px-10">
             {failed ? (
               "the photos didn't load. try again in a minute."
             ) : unknown ? (
@@ -117,10 +117,10 @@ function Tab({ to, children }: { to: string; children: React.ReactNode }) {
       to={to}
       end
       className={({ isActive }) =>
-        `border-b pb-0.5 transition-colors ${
+        `relative pb-0.5 transition-colors ${
           isActive
-            ? "border-neutral-900"
-            : "border-transparent text-neutral-500 hover:text-neutral-900"
+            ? "tab-on"
+            : "text-neutral-500 hover:text-neutral-900"
         }`
       }
     >

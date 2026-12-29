@@ -1,5 +1,7 @@
 //@ts-nocheck
 import React, { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { loadGallery } from "../gallery/types";
 
 import keyboardImage from "../assets/archish_keyboard.png";
 import flamingoImage from "../assets/archish_flamingo.png";
@@ -20,7 +22,11 @@ const LINKS = [
 ];
 
 function MainView() {
-  const delay = 18;
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    loadGallery().catch(() => {}); // /make says so if it fails there too
+  }, []);
 
   const cursorVisible = useRef(true);
   const cursorEnlarged = useRef(false);
@@ -81,6 +87,30 @@ function MainView() {
     }
   }, []);
 
+  // The name and icons are lit for as long as the ball is behind them, whether
+  // it is following the mouse or wandering by itself.
+  useEffect(() => {
+    const targets = [...document.querySelectorAll(".name, .icon")];
+    let frame: number;
+    const check = () => {
+      frame = requestAnimationFrame(check);
+      if (!blob.current) return;
+      const ball = blob.current.getBoundingClientRect();
+      const x = ball.left + ball.width / 2;
+      const y = ball.top + ball.height / 2;
+      const radius = blob.current.offsetWidth * 0.4; // its edge is a blur
+      const near = targets.map((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = Math.max(r.left - x, 0, x - r.right);
+        const dy = Math.max(r.top - y, 0, y - r.bottom);
+        return dx * dx + dy * dy < radius * radius;
+      });
+      targets.forEach((el, i) => el.classList.toggle("lit", near[i]));
+    };
+    check();
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   // Optional: Add a resize listener to update mobile status
   useEffect(() => {
     const handleResize = () => {
@@ -101,6 +131,7 @@ function MainView() {
   useEffect(() => {
     if (isMobile.current && blob.current) {
       let animationFrameId: number;
+      let moveTimer: number;
 
       const checkIntersections = () => {
         if (!blob.current) return;
@@ -136,19 +167,6 @@ function MainView() {
           }
         });
 
-        // Lit for as long as the blob is behind it
-        const name = document.querySelector(".name");
-        if (name) {
-          const rect = name.getBoundingClientRect();
-          name.classList.toggle(
-            "lit",
-            adjustedBlobRect.right > rect.left &&
-              adjustedBlobRect.left < rect.right &&
-              adjustedBlobRect.bottom > rect.top &&
-              adjustedBlobRect.top < rect.bottom
-          );
-        }
-
         animationFrameId = requestAnimationFrame(checkIntersections);
       };
 
@@ -170,7 +188,7 @@ function MainView() {
           }
         );
 
-        setTimeout(moveBlob, 8000);
+        moveTimer = window.setTimeout(moveBlob, 8000);
       };
 
       // Start both the movement and intersection checking
@@ -180,6 +198,7 @@ function MainView() {
       return () => {
         // Clean up
         cancelAnimationFrame(animationFrameId);
+        clearTimeout(moveTimer);
         blob.current
           ?.getAnimations()
           .forEach((animation) => animation.cancel());
@@ -219,19 +238,19 @@ function MainView() {
         <div className="">
           <div
             onClick={(e) => (window.location.href = "/#")}
-            className="name cursor-pointer whitespace-nowrap"
+            className="name arrive cursor-pointer whitespace-nowrap"
           >
             archish arun
            
           </div>
           <div className="flex justify-between px-4 pt-1">
-            {LINKS.map(({ label, href, icon, Icon, color }) => (
+            {LINKS.map(({ label, href, icon, Icon, color }, n) => (
               <a
                 key={label}
                 href={href}
                 aria-label={label}
-                className="icon"
-                style={{ "--lit": color }}
+                className="icon arrive"
+                style={{ "--lit": color, "--n": n + 1 }}
                 {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
               >
                 {Icon ? <Icon /> : <span style={{ "--icon": `url(${icon})` }} />}
@@ -241,17 +260,17 @@ function MainView() {
         </div>
 
         <div className="pt-2 flex flex-col sm:flex-row justify-center items-center align-middle max-md:sm:pt-10">
-          <button onClick={() => (window.location.href = "/general")}>
+          <button className="arrive" style={{ "--n": 4 }} onClick={() => navigate("/general")}>
             <div className="w-36 pt-5 flex justify-center">
               <img
-                className="transition ease-in-out  hover:scale-110 w-36 hover:cursor-pointer align-middle grayscale hover:grayscale-0 "
+                className="flamingo transition ease-in-out  hover:scale-110 w-36 hover:cursor-pointer align-middle grayscale hover:grayscale-0 "
                 src={flamingoImage}
                 alt=""
               />
             </div>
           </button>
 
-          <button onClick={() => (window.location.href = "/make")}>
+          <button className="arrive" style={{ "--n": 5 }} data-door="make" onClick={() => navigate("/make")}>
             <div className="h-16 flex justify-center items-center">
               <img
                 className="transition ease-in-out hover:scale-110 hover:cursor-pointer h-16 grayscale hover:grayscale-0"
@@ -262,6 +281,8 @@ function MainView() {
           </button>
 
           <button
+            className="arrive"
+            style={{ "--n": 6 }}
             onClick={() =>
               window.open(
                 "https://open.spotify.com/artist/4f5hsDIno1YcAWvudVPyeu?si=OKrmNktfS9Cp8L6Nb9vbzQ",

@@ -2,6 +2,12 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "rea
 import { computeLayout, Tile } from "./layout";
 import { altText, Photo, srcSet, imageUrl } from "./types";
 
+/** Thickness of the line that runs around a photo under the mouse, with its edge. */
+const LINE = 4;
+
+/** Photos that have appeared once don't make an entrance again. */
+const seen = new Set<string>();
+
 interface Props {
   photos: Photo[];
   onOpen: (photo: Photo) => void;
@@ -87,9 +93,16 @@ const FeedTile = memo(function FeedTile({
   tile: Tile;
   onOpen: (photo: Photo) => void;
 }) {
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => seen.has(photo.id));
+  // The first screenful appears in a sweep from the top left; later ones at once.
+  const [delay] = useState(() =>
+    window.scrollY < 10 ? Math.min(450, (tile.x + tile.y) * 0.25) : 0
+  );
+  useEffect(() => {
+    if (loaded) seen.add(photo.id);
+  }, [loaded, photo.id]);
   const image = useRef<HTMLImageElement>(null);
-  // Already cached: show it at once rather than fading it in again.
+  // It can finish loading before React is listening.
   useEffect(() => {
     if (image.current?.complete && image.current.naturalWidth) setLoaded(true);
   }, []);
@@ -98,6 +111,7 @@ const FeedTile = memo(function FeedTile({
     <button
       type="button"
       onClick={() => onOpen(photo)}
+      data-photo={photo.id}
       aria-label={`Open: ${altText(photo)}`}
       className="absolute block cursor-zoom-in overflow-hidden focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-orange-500"
       style={{
@@ -119,10 +133,22 @@ const FeedTile = memo(function FeedTile({
         decoding="async"
         draggable={false}
         onLoad={() => setLoaded(true)}
-        className={`h-full w-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
+        style={{ transitionDelay: `${loaded ? delay : 0}ms, 0ms` }}
+        className={`tile h-full w-full object-cover ${loaded ? "" : "waiting"}`}
       />
+      <svg aria-hidden className="trace">
+        {["edge", "line"].map((part) => (
+          <rect
+            key={part}
+            className={part}
+            x={LINE / 2}
+            y={LINE / 2}
+            width={tile.w - LINE}
+            height={tile.h - LINE}
+            pathLength={1}
+          />
+        ))}
+      </svg>
     </button>
   );
 });
