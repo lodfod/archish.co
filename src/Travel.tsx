@@ -2,9 +2,9 @@ import { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Location, Routes, useLocation } from "react-router-dom";
 
-type Trip = "page" | "make" | "bio" | "build" | "leave" | "collection" | "photo";
+type Trip = "page" | "gallery" | "bio" | "build" | "leave" | "collection" | "photo";
 
-const inMake = (path: string) => /^\/make(\/|$)/.test(path);
+const inGallery = (path: string) => /^\/gallery(\/|$)/.test(path);
 const openPhoto = (location: Location) => new URLSearchParams(location.search).get("photo");
 
 function tripBetween(from: Location, to: Location): Trip | null {
@@ -12,21 +12,21 @@ function tripBetween(from: Location, to: Location): Trip | null {
     // From one open photo to the next is the viewer's own business.
     return Boolean(openPhoto(from)) !== Boolean(openPhoto(to)) ? "photo" : null;
   }
-  if (from.pathname.startsWith("/blog")) return null; // only redirects
-  if (inMake(from.pathname) && inMake(to.pathname)) return "collection";
-  if (inMake(to.pathname)) return "make";
-  if (inMake(from.pathname)) return "leave";
+  if (/^\/(blog|make)(\/|$)/.test(from.pathname)) return null; // only redirects
+  if (inGallery(from.pathname) && inGallery(to.pathname)) return "collection";
+  if (inGallery(to.pathname)) return "gallery";
+  if (inGallery(from.pathname)) return "leave";
   if (to.pathname === "/general") return "bio";
   if (to.pathname === "/build") return "build";
   if (from.pathname === "/general" || from.pathname === "/build") return "leave";
   return "page";
 }
 
-/** Where and when /make last opened. The feed's photos appear outwards from there. */
+/** Where and when /gallery last opened. The feed's photos appear outwards from there. */
 export let opening: { x: number; y: number; reach: number; at: number } | null = null;
 
 /** A page opens outwards from its figure on the home page: say where that is, and how far to go. */
-function aimAtDoor(trip: "make" | "bio" | "build") {
+function aimAtDoor(trip: "gallery" | "bio" | "build") {
   const { style } = document.documentElement;
   const door = document.querySelector(`[data-door=${trip}]`)?.getBoundingClientRect();
   const x = door ? door.left + door.width / 2 : window.innerWidth / 2;
@@ -89,15 +89,17 @@ export default function Travel({ children }: { children: ReactNode }) {
       return;
     }
 
-    document.documentElement.dataset.travel = trip;
-    const door = trip === "make" || trip === "bio" || trip === "build" ? aimAtDoor(trip) : null;
+    const root = document.documentElement;
+    root.style.setProperty("--before", getComputedStyle(root).backgroundColor);
+    root.dataset.travel = trip;
+    const door = trip === "gallery" || trip === "bio" || trip === "build" ? aimAtDoor(trip) : null;
     // Exactly one element may be "the photo" at a time: the tile, or the viewer.
     let tile = trip === "photo" ? tileOf(openPhoto(location)) : null;
     name(tile, "photo");
 
     const transition = document.startViewTransition(() => {
       name(tile, "");
-      if (door && trip === "make") opening = { ...door, at: performance.now() };
+      if (door && trip === "gallery") opening = { ...door, at: performance.now() };
       flushSync(() => setShown(location));
       tile = trip === "photo" && !openPhoto(location) ? tileOf(openPhoto(from)) : null;
       name(tile, "photo");

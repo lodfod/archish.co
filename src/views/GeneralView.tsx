@@ -216,7 +216,7 @@ function Heading({ n, children }: { n: number; children: ReactNode }) {
   );
 }
 
-/** A strip of releases, edge to edge like the photos on /make. */
+/** A strip of releases, edge to edge like the photos on /gallery. */
 function Covers({ of }: { of: Release[] }) {
   const [shown, setShown] = useState<Release | null>(null);
   return (

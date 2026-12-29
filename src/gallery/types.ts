@@ -51,7 +51,7 @@ let loaded: Gallery | null = null;
 /** The gallery, if it is already here. */
 export const loadedGallery = () => loaded;
 
-/** Asked for once per visit. The home page asks early, so /make opens onto photos. */
+/** Asked for once per visit. The home page asks early, so /gallery opens onto photos. */
 export function loadGallery(): Promise<Gallery> {
   loading ??= fetchGallery().then(
     (gallery) => (loaded = gallery),

@@ -26,7 +26,7 @@ function MainView() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    loadGallery().catch(() => {}); // /make says so if it fails there too
+    loadGallery().catch(() => {}); // /gallery says so if it fails there too
   }, []);
 
   const cursorVisible = useRef(true);
@@ -214,7 +214,7 @@ function MainView() {
     <>
       {/* Replace the mobile gradient with a mobile-specific blob */}
       {isMobile.current && (
-        <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="ball-room pointer-events-none fixed inset-0 overflow-hidden">
           <div
             ref={blob}
             className="blob"
@@ -271,7 +271,7 @@ function MainView() {
             </div>
           </button>
 
-          <button className="arrive max-sm:mt-1" style={{ "--n": 5 }} data-door="make" onClick={() => navigate("/make")}>
+          <button className="arrive max-sm:mt-1" style={{ "--n": 5 }} data-door="gallery" onClick={() => navigate("/gallery")}>
             <div className="h-16 flex justify-center items-center">
               <img
                 className="transition ease-in-out hover:scale-110 hover:cursor-pointer h-16 grayscale hover:grayscale-0"

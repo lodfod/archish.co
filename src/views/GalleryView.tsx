@@ -5,8 +5,8 @@ import Feed from "../gallery/Feed";
 import Viewer from "../gallery/Viewer";
 import { Gallery, loadedGallery, loadGallery, Photo, photosIn } from "../gallery/types";
 
-/** Things I make. For now, photographs. */
-function MakeView() {
+/** Photographs, all of them or one collection. */
+function GalleryView() {
   const { slug } = useParams();
   const [search, setSearch] = useSearchParams();
   const navigate = useNavigate();
@@ -65,9 +65,9 @@ function MakeView() {
       <Header figure="camera">
         {collections.length > 0 && (
           <nav aria-label="Collections" className="flex flex-wrap gap-x-5 gap-y-1 text-lg leading-tight">
-            <Tab to="/make">everything</Tab>
+            <Tab to="/gallery">everything</Tab>
             {collections.map((c) => (
-              <Tab key={c.slug} to={`/make/${c.slug}`}>
+              <Tab key={c.slug} to={`/gallery/${c.slug}`}>
                 {c.title.toLowerCase()}
               </Tab>
             ))}
@@ -85,7 +85,7 @@ function MakeView() {
             ) : unknown ? (
               <>
                 there's no collection here.{" "}
-                <Link to="/make" className="text-neutral-900 underline underline-offset-4">
+                <Link to="/gallery" className="text-neutral-900 underline underline-offset-4">
                   see everything
                 </Link>
               </>
@@ -127,4 +127,4 @@ function Tab({ to, children }: { to: string; children: React.ReactNode }) {
   );
 }
 
-export default MakeView;
+export default GalleryView;

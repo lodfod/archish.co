@@ -11,7 +11,7 @@ const LINE = 4;
 
 /**
  * How long a photo in the first screenful waits before it appears. They spread
- * from where /make opened, as the page brightens; or, when this is the
+ * from where /gallery opened, as the page brightens; or, when this is the
  * first page of the visit, from the top left.
  */
 function entranceDelay(tile: Tile, feedTop: number) {
