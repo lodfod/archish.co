@@ -10,6 +10,15 @@ import instagramIcon from "../assets/instagram.png";
 
 import { DocumentTextIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
 
+const EMAIL = "mailto:me@archisharun.com?subject=Request for Resume";
+// Lit in the colours of the name's gradient, left to right.
+const LINKS = [
+  { label: "Resume", href: EMAIL, Icon: DocumentTextIcon, color: "#f87171" },
+  { label: "Email", href: EMAIL, Icon: EnvelopeIcon, color: "#fb923c" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/archisharun", icon: linkedinIcon, color: "#fbbf24" },
+  { label: "Instagram", href: "https://instagram.com/archisharun", icon: instagramIcon, color: "#fde047" },
+];
+
 function MainView() {
   const delay = 18;
 
@@ -105,9 +114,7 @@ function MainView() {
         };
 
         // Check only the main images (excluding social media icons)
-        const images = document.querySelectorAll(
-          'img:not([src*="linkedinIcon"]):not([src*="instagramIcon"])'
-        );
+        const images = document.querySelectorAll("img.grayscale");
         images.forEach((el) => {
           const elementRect = el.getBoundingClientRect();
 
@@ -129,39 +136,17 @@ function MainView() {
           }
         });
 
-        // Check text with adjusted blob rect
-        const titleText = document.querySelector(".hover\\:text-transparent");
-        if (titleText) {
-          const textRect = titleText.getBoundingClientRect();
-
-          const isIntersecting = !(
-            adjustedBlobRect.right < textRect.left ||
-            adjustedBlobRect.left > textRect.right ||
-            adjustedBlobRect.bottom < textRect.top ||
-            adjustedBlobRect.top > textRect.bottom
+        // Lit for as long as the blob is behind it
+        const name = document.querySelector(".name");
+        if (name) {
+          const rect = name.getBoundingClientRect();
+          name.classList.toggle(
+            "lit",
+            adjustedBlobRect.right > rect.left &&
+              adjustedBlobRect.left < rect.right &&
+              adjustedBlobRect.bottom > rect.top &&
+              adjustedBlobRect.top < rect.bottom
           );
-
-          if (isIntersecting) {
-            titleText.classList.remove("text-white");
-            titleText.classList.add(
-              "text-transparent",
-              "bg-gradient-to-r",
-              "from-red-500",
-              "to-yellow-500",
-              "bg-clip-text"
-            );
-
-            setTimeout(() => {
-              titleText.classList.add("text-white");
-              titleText.classList.remove(
-                "text-transparent",
-                "bg-gradient-to-r",
-                "from-red-500",
-                "to-yellow-500",
-                "bg-clip-text"
-              );
-            }, 1000);
-          }
         }
 
         animationFrameId = requestAnimationFrame(checkIntersections);
@@ -230,47 +215,32 @@ function MainView() {
         </div>
       )}
 
-      <div className="items-center sm:h-screen text-center content-center p-20 text-4xl font-medium sm:flex justify-center sm:justify-between z-10 ">
+      <div className="flex min-h-screen flex-col items-center justify-center p-10 text-center text-4xl font-medium md:flex-row md:justify-between md:p-20 z-10 ">
         <div className="">
           <div
             onClick={(e) => (window.location.href = "/#")}
-            className=" hover:cursor-pointer text-white hover:text-transparent hover:bg-gradient-to-r bg-clip-text hover:from-red-500 hover:to-yellow-500"
+            className="name cursor-pointer whitespace-nowrap"
           >
             archish arun
            
           </div>
-          <div className="flex px-10 sm:px-4 justify-between pt-1 ">
-            <a href="mailto:me@archisharun.com?subject=Request for Resume">
-              <DocumentTextIcon className="h-5 w-5 transition ease-in-out hover:cursor-pointer  hover:scale-110 hover:shadow-lg hover:shadow-red-500 rounded-md" />
-            </a>
-
-            <a href="mailto:me@archisharun.com?subject=Request for Resume">
-              <EnvelopeIcon className=" h-5 bg-transparent w-5 transition ease-in-out hover:cursor-pointer hover:scale-110 hover:shadow-lg hover:shadow-orange-700 rounded-md" />
-            </a>
-
-            <a href="https://linkedin.com/in/archisharun" target="_blank">
-              <div className="pl-1">
-                <img
-                  className=" h-5 w-5  transition ease-in-out hover:cursor-pointer hover:scale-110  hover:shadow-lg hover:shadow-orange-500  "
-                  src={linkedinIcon}
-                  alt=""
-                />
-              </div>
-            </a>
-
-            <a href="https://instagram.com/archisharun" target="_blank">
-              <div className="pl-1">
-                <img
-                  className=" h-5 w-5 invert  transition ease-in-out hover:cursor-pointer hover:scale-110 hover:shadow-lg hover:shadow-orange-500 rounded-md "
-                  src={instagramIcon}
-                  alt=""
-                />
-              </div>
-            </a>
+          <div className="flex justify-between px-4 pt-1">
+            {LINKS.map(({ label, href, icon, Icon, color }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                className="icon"
+                style={{ "--lit": color }}
+                {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
+              >
+                {Icon ? <Icon /> : <span style={{ "--icon": `url(${icon})` }} />}
+              </a>
+            ))}
           </div>
         </div>
 
-        <div className="pt-2 flex flex-col  sm:flex-row justify-center items-center align-middle">
+        <div className="pt-2 flex flex-col sm:flex-row justify-center items-center align-middle max-md:sm:pt-10">
           <button onClick={() => (window.location.href = "/general")}>
             <div className="w-36 pt-5 flex justify-center">
               <img
@@ -281,12 +251,12 @@ function MainView() {
             </div>
           </button>
 
-          <button onClick={() => (window.location.href = "/blog")}>
+          <button onClick={() => (window.location.href = "/make")}>
             <div className="h-16 flex justify-center items-center">
               <img
                 className="transition ease-in-out hover:scale-110 hover:cursor-pointer h-16 grayscale hover:grayscale-0"
                 src={cameraImage}
-                alt=""
+                alt="photographs"
               />
             </div>
           </button>

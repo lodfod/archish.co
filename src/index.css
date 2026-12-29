@@ -53,3 +53,75 @@ html {
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
 }
+
+/* Home page. Colour washes across the name from the left, and drains back out. */
+.name {
+  color: transparent;
+  background: linear-gradient(90deg, #ef4444, #f97316 18%, #facc15 40%, #fff 58%) 100% 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.name.lit {
+  background-position: 0 0;
+}
+
+.icon {
+  /* Easier to hit than it looks. */
+  margin: -0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  transition: color 0.35s ease;
+}
+
+.icon > * {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* A picture used as a stencil, so that it takes the text colour. */
+.icon > span {
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.icon:focus-visible {
+  color: var(--lit);
+  outline: 2px solid currentColor;
+}
+
+.icon:active > * {
+  transform: scale(0.92);
+}
+
+/* On touch screens a hover sticks after the tap. */
+@media (hover: hover) {
+  .name:hover {
+    background-position: 0 0;
+  }
+
+  .icon:hover {
+    color: var(--lit);
+  }
+
+  .icon:hover > * {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name,
+  .icon,
+  .icon > * {
+    transition: none;
+  }
+
+  .icon:hover > * {
+    transform: none;
+  }
+}
