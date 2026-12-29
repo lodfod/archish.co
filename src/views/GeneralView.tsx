@@ -19,6 +19,8 @@ function A({ href, children }: { href: string; children: ReactNode }) {
 
 interface Entry {
   name: string;
+  when?: string;
+  title?: string;
   href?: string;
   what: ReactNode;
 }
@@ -26,11 +28,15 @@ interface Entry {
 const WORK: Entry[] = [
   {
     name: "cocreate",
+    when: "2025–present",
+    title: "co-founder",
     href: "https://cocreate.so",
-    what: "what i'm working on today: a set of tools empowering professional video producers and agencies to keep up with the ever-increasing amount of content being created in today's world.",
+    what: "a set of tools empowering professional video producers and agencies to keep up with the ever-increasing amount of content being created in today's world.",
   },
   {
     name: "holistic ai",
+    when: "2024",
+    title: "ml engineering & research",
     href: "https://holisticai.com",
     what: (
       <>
@@ -41,12 +47,16 @@ const WORK: Entry[] = [
   },
   {
     name: "upside",
+    when: "2021–2023",
+    title: "co-founder",
     href: "https://upside-landing-next-r34f.vercel.app/",
-    what: "co-founder. an llm-powered second brain, backed by general catalyst through rough draft ventures at a multi-million dollar valuation.",
+    what: "an llm-powered second brain, backed by general catalyst through rough draft ventures at a multi-million dollar valuation.",
   },
   {
     name: "paypal",
-    what: "interned in the summers of 2022 and 2023, on cross-channel payments tools for large merchants and robotic testing automations.",
+    when: "2022 & 2023",
+    title: "software engineering intern",
+    what: "cross-channel payments tools for large merchants and robotic testing automations.",
   },
 ];
 
@@ -93,8 +103,7 @@ const MUSIC: Entry[] = [
     href: "https://52prime.com",
     what: (
       <>
-        a pop/funk production team. together we've composed, produced, and released 13 singles and 2
-        albums.
+        a pop/funk production team. we compose, produce, and release music together.
         <Covers of={PRIME} />
       </>
     ),
@@ -160,8 +169,6 @@ function GeneralView() {
           </li>
         </ul>
 
-        <div className="hidden absolute">hi ian if you're seeing this the answer is 8292</div>
-
         <Heading n={13}>contact</Heading>
         <p className="rise" style={turn(14)}>
           i love meeting new people! feel free to reach out to me at{" "}
@@ -175,14 +182,25 @@ function GeneralView() {
 function Entries({ of, n }: { of: Entry[]; n: number }) {
   return (
     <dl>
-      {of.map(({ name, href, what }, i) => (
+      {of.map(({ name, when, title, href, what }, i) => (
         <div
           key={name}
           style={turn(n + i)}
-          className="rise grid gap-x-6 border-t border-white/10 py-4 sm:grid-cols-[8rem_1fr]"
+          className="rise grid gap-x-6 border-t border-white/10 py-4 sm:grid-cols-[10rem_1fr]"
         >
           <dt className="font-rasa text-2xl leading-snug text-white">
             {href ? <A href={href}>{name}</A> : name}
+            {[when, title].map(
+              (line) =>
+                line && (
+                  <span
+                    key={line}
+                    className="ml-3 whitespace-nowrap font-dm text-xs text-neutral-400 sm:ml-0 sm:block"
+                  >
+                    {line}
+                  </span>
+                )
+            )}
           </dt>
           <dd>{what}</dd>
         </div>
