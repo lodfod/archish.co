@@ -1,3 +1,5 @@
+import { shuffled, visitSeed } from "./shuffle";
+
 export interface Photo {
   id: string;
   w: number;
@@ -21,7 +23,7 @@ export interface Collection {
 }
 
 export interface Gallery {
-  sort: "newest" | "oldest" | "manual";
+  sort: "newest" | "oldest" | "shuffle" | "manual";
   photos: Photo[];
   collections: Collection[];
 }
@@ -77,6 +79,7 @@ export function photosIn(gallery: Gallery, slug?: string): Photo[] {
     return ids.flatMap((id) => byId.get(id) ?? []);
   }
   if (gallery.sort === "manual") return gallery.photos;
+  if (gallery.sort === "shuffle") return shuffled(gallery.photos, visitSeed());
   const direction = gallery.sort === "newest" ? -1 : 1;
   return [...gallery.photos].sort(
     (a, b) => direction * (a.date ?? "").localeCompare(b.date ?? "")
