@@ -91,8 +91,7 @@ const MUSIC: Entry[] = [
     href: "https://open.spotify.com/artist/2aK5qXDXYA2P94IwLm2jMC",
     what: (
       <>
-        a new funk/rnb/pop band i started at stanford. we're not famous yet, but if you're reading
-        this in the future, maybe we are! follow us on instagram{" "}
+        a funk/rnb/pop band i started at stanford. follow us on instagram{" "}
         <A href="https://instagram.com/whatsthemoveband">@whatsthemoveband</A> :)
         <Covers of={MOVE} />
       </>
@@ -103,7 +102,7 @@ const MUSIC: Entry[] = [
     href: "https://52prime.com",
     what: (
       <>
-        a pop/funk production team. we compose, produce, and release music together.
+        a pop/funk production project in collaboration with gaurav chakravarty. we composed, produced, and released music together.
         <Covers of={PRIME} />
       </>
     ),
@@ -164,7 +163,7 @@ function GeneralView() {
             bass chops & expanding my instrument arsenal!
           </li>
           <li>
-            in high school, a friend and i wrote a spoken word poem about music's relevance. we{" "}
+            in high school, a friend and i wrote a spoken word poem about the relevance of the arts in an ever less artistic world. we{" "}
             <A href="https://www.youtube.com/watch?v=ejxvZd45hVw">performed it</A> at a tedx event.
           </li>
         </ul>
