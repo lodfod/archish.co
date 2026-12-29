@@ -60,17 +60,27 @@ html {
   transform-style: preserve-3d;
 }
 
-/* Home page. Colour washes across the name from the left, and drains back out. */
+/* Home page. The name is yellow, and orange where the ball is (--ball, from its left
+   edge). White lies over that until the ball comes near: then it drains off to the
+   right, and later comes back. */
 .name {
+  --ball: 50%;
   color: transparent;
-  background: linear-gradient(90deg, #ef4444, #f97316 18%, #facc15 40%, #fff 58%) 100% 0 / 250% 100%;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0) 40%, #fff 58%) 100% 0 / 250% 100%,
+    linear-gradient(
+      90deg,
+      #facc15 calc(var(--ball) - 2.2em),
+      #f97316 calc(var(--ball) - 0.35em),
+      #f97316 calc(var(--ball) + 0.35em),
+      #facc15 calc(var(--ball) + 2.2em)
+    );
   -webkit-background-clip: text;
   background-clip: text;
   transition: background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .name.lit {
-  background-position: 0 0;
+  background-position: 0 0, 0 0;
 }
 
 .icon {
@@ -117,7 +127,7 @@ html {
 /* On touch screens a hover sticks after the tap. */
 @media (hover: hover) {
   .name:hover {
-    background-position: 0 0;
+    background-position: 0 0, 0 0;
   }
 
   .icon:hover {

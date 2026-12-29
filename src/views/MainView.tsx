@@ -89,9 +89,10 @@ function MainView() {
   }, []);
 
   // The name and icons are lit for as long as the ball is behind them, whether
-  // it is following the mouse or wandering by itself.
+  // it is following the mouse or wandering by itself. The name is told where it is.
   useEffect(() => {
     const targets = [...document.querySelectorAll(".name, .icon")];
+    const name = document.querySelector<HTMLElement>(".name");
     let frame: number;
     const check = () => {
       frame = requestAnimationFrame(check);
@@ -106,7 +107,9 @@ function MainView() {
         const dy = Math.max(r.top - y, 0, y - r.bottom);
         return dx * dx + dy * dy < radius * radius;
       });
+      const along = name && x - name.getBoundingClientRect().left;
       targets.forEach((el, i) => el.classList.toggle("lit", near[i]));
+      name?.style.setProperty("--ball", `${along.toFixed(1)}px`);
     };
     check();
     return () => cancelAnimationFrame(frame);
