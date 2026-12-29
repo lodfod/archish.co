@@ -2,7 +2,7 @@ import { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Location, Routes, useLocation } from "react-router-dom";
 
-type Trip = "page" | "make" | "bio" | "leave" | "collection" | "photo";
+type Trip = "page" | "make" | "bio" | "build" | "leave" | "collection" | "photo";
 
 const inMake = (path: string) => /^\/make(\/|$)/.test(path);
 const openPhoto = (location: Location) => new URLSearchParams(location.search).get("photo");
@@ -17,7 +17,8 @@ function tripBetween(from: Location, to: Location): Trip | null {
   if (inMake(to.pathname)) return "make";
   if (inMake(from.pathname)) return "leave";
   if (to.pathname === "/general") return "bio";
-  if (from.pathname === "/general") return "leave";
+  if (to.pathname === "/build") return "build";
+  if (from.pathname === "/general" || from.pathname === "/build") return "leave";
   return "page";
 }
 
@@ -25,7 +26,7 @@ function tripBetween(from: Location, to: Location): Trip | null {
 export let opening: { x: number; y: number; reach: number; at: number } | null = null;
 
 /** A page opens outwards from its figure on the home page: say where that is, and how far to go. */
-function aimAtDoor(trip: "make" | "bio") {
+function aimAtDoor(trip: "make" | "bio" | "build") {
   const { style } = document.documentElement;
   const door = document.querySelector(`[data-door=${trip}]`)?.getBoundingClientRect();
   const x = door ? door.left + door.width / 2 : window.innerWidth / 2;
@@ -89,7 +90,7 @@ export default function Travel({ children }: { children: ReactNode }) {
     }
 
     document.documentElement.dataset.travel = trip;
-    const door = trip === "make" || trip === "bio" ? aimAtDoor(trip) : null;
+    const door = trip === "make" || trip === "bio" || trip === "build" ? aimAtDoor(trip) : null;
     // Exactly one element may be "the photo" at a time: the tile, or the viewer.
     let tile = trip === "photo" ? tileOf(openPhoto(location)) : null;
     name(tile, "photo");

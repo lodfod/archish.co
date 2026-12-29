@@ -7,6 +7,7 @@ import keyboardImage from "../assets/archish_keyboard.png";
 import flamingoImage from "../assets/archish_flamingo.png";
 import primeImage from "../assets/archish_52prime.png";
 import cameraImage from "../assets/archish_camera.png";
+import laptopImage from "../assets/archish_laptop.png";
 import linkedinIcon from "../assets/linkedin.png";
 import instagramIcon from "../assets/instagram.png";
 
@@ -234,7 +235,7 @@ function MainView() {
         </div>
       )}
 
-      <div className="flex min-h-screen flex-col items-center justify-center p-10 text-center text-4xl font-medium md:flex-row md:justify-between md:p-20 z-10 ">
+      <div className="flex min-h-screen flex-col items-center justify-center p-10 text-center text-4xl font-medium lg:flex-row lg:justify-between md:p-20 z-10 ">
         <div className="">
           <div
             onClick={(e) => (window.location.href = "/#")}
@@ -259,7 +260,7 @@ function MainView() {
           </div>
         </div>
 
-        <div className="figures pt-2 flex flex-col sm:flex-row justify-center items-center align-middle max-md:sm:pt-10">
+        <div className="figures pt-2 flex flex-col sm:flex-row justify-center items-center align-middle max-lg:sm:pt-10">
           <button className="arrive" style={{ "--n": 4 }} data-door="bio" onClick={() => navigate("/general")}>
             <div className="w-36 pt-5 flex justify-center">
               <img
@@ -270,7 +271,7 @@ function MainView() {
             </div>
           </button>
 
-          <button className="arrive" style={{ "--n": 5 }} data-door="make" onClick={() => navigate("/make")}>
+          <button className="arrive max-sm:mt-1" style={{ "--n": 5 }} data-door="make" onClick={() => navigate("/make")}>
             <div className="h-16 flex justify-center items-center">
               <img
                 className="transition ease-in-out hover:scale-110 hover:cursor-pointer h-16 grayscale hover:grayscale-0"
@@ -280,9 +281,19 @@ function MainView() {
             </div>
           </button>
 
+          <button className="arrive max-sm:mt-8 sm:ml-14" style={{ "--n": 6 }} data-door="build" onClick={() => navigate("/build")}>
+            <div className="h-16 flex justify-center items-center">
+              <img
+                className="transition ease-in-out hover:scale-110 hover:cursor-pointer h-16 grayscale hover:grayscale-0"
+                src={laptopImage}
+                alt="projects"
+              />
+            </div>
+          </button>
+
           <button
-            className="arrive"
-            style={{ "--n": 6 }}
+            className="arrive max-sm:-mt-1"
+            style={{ "--n": 7 }}
             onClick={() =>
               window.open(
                 "https://open.spotify.com/artist/4f5hsDIno1YcAWvudVPyeu?si=OKrmNktfS9Cp8L6Nb9vbzQ",

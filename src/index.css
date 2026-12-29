@@ -201,6 +201,18 @@ html:not([data-travel]) .arrive {
   }
 }
 
+/* Projects are grey as well, until the mouse is anywhere on them. */
+@media (hover: hover) {
+  .plate {
+    filter: grayscale(1);
+    transition: filter 0.35s ease;
+  }
+
+  .project:is(:hover, :focus-within) .plate {
+    filter: none;
+  }
+}
+
 .home-square {
   position: relative;
   width: 1.25rem;
@@ -446,7 +458,7 @@ html[data-travel="make"] .wall::before {
   animation: glow 1.1s ease-in-out both;
 }
 
-/* The bio opens from the flamingo too, but quicker, as there is text to read. Dark to
+/* The bio opens from the flamingo too, and the projects from the laptop, but quicker, as there is text to read. Dark to
    dark has no light to bring up, so a wave of negative goes out over the home page and
    leaves the bio behind it. Everything in it is solid: words that are see-through at
    the same time as the wave turn to fog. */
@@ -455,7 +467,7 @@ html[data-travel="make"] .wall::before {
 }
 
 /* Nothing itself; as a layer of its own, the wave can go over both pages. */
-html[data-travel="bio"] .room::before {
+html:is([data-travel="bio"], [data-travel="build"]) .room::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -472,7 +484,7 @@ html[data-travel="bio"] .room::before {
   }
 }
 
-html[data-travel="bio"]::view-transition-group(negative) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-group(negative) {
   -webkit-backdrop-filter: invert(1) brightness(0.5);
   backdrop-filter: invert(1) brightness(0.5);
   --wave: radial-gradient(
@@ -495,8 +507,8 @@ html[data-travel="bio"]::view-transition-group(negative) {
 }
 
 /* Without this the browser fades the layer in. */
-html[data-travel="bio"]::view-transition-image-pair(negative),
-html[data-travel="bio"]::view-transition-new(negative) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-image-pair(negative),
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-new(negative) {
   animation: none;
   opacity: 1;
   mix-blend-mode: normal;
@@ -504,11 +516,11 @@ html[data-travel="bio"]::view-transition-new(negative) {
 
 /* The headshot is above the wave, as a face in negative is a scary thing. It develops
    as the wave goes by: dark and grey first, and in colour once the page is back. */
-html[data-travel="bio"] .headshot {
+html:is([data-travel="bio"], [data-travel="build"]) .headshot {
   view-transition-name: headshot;
 }
 
-html[data-travel="bio"]::view-transition-group(headshot) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-group(headshot) {
   z-index: 1;
 }
 
@@ -528,7 +540,7 @@ html[data-travel="bio"]::view-transition-group(headshot) {
   }
 }
 
-html[data-travel="bio"]::view-transition-new(headshot) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-new(headshot) {
   animation: print 0.7s ease-in-out 0.35s both;
 }
 
@@ -536,16 +548,17 @@ html[data-travel] .room :is(.rise, .headshot) {
   animation: none;
 }
 
-/* The flamingo stays above the wave that comes out of it, and takes its time to go. */
-html[data-travel="bio"] [data-door="bio"] {
-  view-transition-name: flamingo;
+/* The figure stays above the wave that comes out of it, and takes its time to go. */
+html[data-travel="bio"] [data-door="bio"],
+html[data-travel="build"] [data-door="build"] {
+  view-transition-name: door;
 }
 
-html[data-travel="bio"]::view-transition-group(flamingo) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-group(door) {
   z-index: 1;
 }
 
-html[data-travel="bio"]::view-transition-old(flamingo) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-old(door) {
   animation-duration: 0.6s;
 }
 
@@ -576,8 +589,8 @@ html:is([data-travel="make"], [data-travel="leave"]) .figures {
   animation-delay: 0.4s;
 }
 
-html:is([data-travel="make"], [data-travel="bio"])::view-transition-old(root),
-html:is([data-travel="make"], [data-travel="bio"])::view-transition-new(root),
+html:is([data-travel="make"], [data-travel="bio"], [data-travel="build"])::view-transition-old(root),
+html:is([data-travel="make"], [data-travel="bio"], [data-travel="build"])::view-transition-new(root),
 html[data-travel="leave"]::view-transition-old(root),
 html[data-travel="leave"]::view-transition-new(root) {
   mix-blend-mode: normal;
@@ -587,7 +600,7 @@ html[data-travel="make"]::view-transition-old(root) {
   animation: lift 1.1s ease-in-out both;
 }
 
-html[data-travel="bio"]::view-transition-old(root) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-old(root) {
   animation: none;
 }
 
@@ -598,7 +611,7 @@ html[data-travel="make"]::view-transition-new(root) {
   animation: bloom 1.1s ease-in-out both;
 }
 
-html[data-travel="bio"]::view-transition-new(root) {
+html:is([data-travel="bio"], [data-travel="build"])::view-transition-new(root) {
   --page: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - var(--reach) * 0.3), transparent calc(var(--r) - var(--reach) * 0.25));
   -webkit-mask: var(--page);
   mask: var(--page);
